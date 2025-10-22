@@ -1,0 +1,29 @@
+import * as ed from "@noble/ed25519";
+import { useWallet } from "@solana/wallet-adapter-react";
+import bs58 from "bs58";
+import React from "react";
+
+export function SignMessage() {
+  const { publicKey, signMessage } = useWallet();
+
+  const onClick = async () => {
+    if (!publicKey) { alert("Wallet not connected!"); return; }
+    if (!signMessage) { alert("Wallet does not support message signing!"); return; }
+
+    const message = document.getElementById("message").value;
+    const encodedMessage = new TextEncoder().encode(message);
+    const signature = await signMessage(encodedMessage);
+
+    const ok = await ed.verifyAsync(signature, encodedMessage, publicKey.toBytes());
+    if (!ok) { alert("Message signature invalid!"); return; }
+
+    alert(`Message signature: ${bs58.encode(signature)}`);
+  };
+
+  return (
+    <div>
+      <input id="message" type="text" placeholder="Message" />
+      <button onClick={onClick}>Sign Message</button>
+    </div>
+  );
+}
